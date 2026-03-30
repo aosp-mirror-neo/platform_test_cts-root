@@ -63,10 +63,7 @@ class DeviceConfigurationTest {
         )
     }
 
-    @RequiresFlagsEnabled(
-        Flags.FLAG_INPUT_DEVICE_VIEW_BEHAVIOR_API,
-        Flags.FLAG_INPUT_DEVICE_PRIMARY_DIRECTIONAL_MOTION_AXIS_API,
-    )
+    @RequiresFlagsEnabled(Flags.FLAG_INPUT_DEVICE_PRIMARY_DIRECTIONAL_MOTION_AXIS_API)
     @Test
     fun testPrimaryDirectionalMotionAxisNotSpecified() {
         assertPrimaryDirectionalMotionAxis(
@@ -75,10 +72,7 @@ class DeviceConfigurationTest {
         )
     }
 
-    @RequiresFlagsEnabled(
-        Flags.FLAG_INPUT_DEVICE_VIEW_BEHAVIOR_API,
-        Flags.FLAG_INPUT_DEVICE_PRIMARY_DIRECTIONAL_MOTION_AXIS_API,
-    )
+    @RequiresFlagsEnabled(Flags.FLAG_INPUT_DEVICE_PRIMARY_DIRECTIONAL_MOTION_AXIS_API)
     @Test
     fun testPrimaryDirectionalMotionAxisEmpty() {
         assertPrimaryDirectionalMotionAxis(
@@ -87,10 +81,7 @@ class DeviceConfigurationTest {
         )
     }
 
-    @RequiresFlagsEnabled(
-        Flags.FLAG_INPUT_DEVICE_VIEW_BEHAVIOR_API,
-        Flags.FLAG_INPUT_DEVICE_PRIMARY_DIRECTIONAL_MOTION_AXIS_API,
-    )
+    @RequiresFlagsEnabled(Flags.FLAG_INPUT_DEVICE_PRIMARY_DIRECTIONAL_MOTION_AXIS_API)
     @Test
     fun testPrimaryDirectionalMotionAxisInvalid() {
         assertPrimaryDirectionalMotionAxis(
@@ -99,10 +90,7 @@ class DeviceConfigurationTest {
         )
     }
 
-    @RequiresFlagsEnabled(
-        Flags.FLAG_INPUT_DEVICE_VIEW_BEHAVIOR_API,
-        Flags.FLAG_INPUT_DEVICE_PRIMARY_DIRECTIONAL_MOTION_AXIS_API,
-    )
+    @RequiresFlagsEnabled(Flags.FLAG_INPUT_DEVICE_PRIMARY_DIRECTIONAL_MOTION_AXIS_API)
     @Test
     fun testPrimaryDirectionalMotionAxisMultiple() {
         assertPrimaryDirectionalMotionAxis(
@@ -111,10 +99,7 @@ class DeviceConfigurationTest {
         )
     }
 
-    @RequiresFlagsEnabled(
-        Flags.FLAG_INPUT_DEVICE_VIEW_BEHAVIOR_API,
-        Flags.FLAG_INPUT_DEVICE_PRIMARY_DIRECTIONAL_MOTION_AXIS_API,
-    )
+    @RequiresFlagsEnabled(Flags.FLAG_INPUT_DEVICE_PRIMARY_DIRECTIONAL_MOTION_AXIS_API)
     @Test
     fun testPrimaryDirectionalMotionAxisX() {
         assertPrimaryDirectionalMotionAxis(
@@ -123,10 +108,7 @@ class DeviceConfigurationTest {
         )
     }
 
-    @RequiresFlagsEnabled(
-        Flags.FLAG_INPUT_DEVICE_VIEW_BEHAVIOR_API,
-        Flags.FLAG_INPUT_DEVICE_PRIMARY_DIRECTIONAL_MOTION_AXIS_API,
-    )
+    @RequiresFlagsEnabled(Flags.FLAG_INPUT_DEVICE_PRIMARY_DIRECTIONAL_MOTION_AXIS_API)
     @Test
     fun testPrimaryDirectionalMotionAxisY() {
         assertPrimaryDirectionalMotionAxis(
@@ -135,10 +117,7 @@ class DeviceConfigurationTest {
         )
     }
 
-    @RequiresFlagsEnabled(
-        Flags.FLAG_INPUT_DEVICE_VIEW_BEHAVIOR_API,
-        Flags.FLAG_INPUT_DEVICE_PRIMARY_DIRECTIONAL_MOTION_AXIS_API,
-    )
+    @RequiresFlagsEnabled(Flags.FLAG_INPUT_DEVICE_PRIMARY_DIRECTIONAL_MOTION_AXIS_API)
     @Test
     fun testPrimaryDirectionalMotionAxisZ() {
         assertPrimaryDirectionalMotionAxis(
