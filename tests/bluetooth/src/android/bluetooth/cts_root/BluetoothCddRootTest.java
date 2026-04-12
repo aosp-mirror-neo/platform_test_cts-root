@@ -50,9 +50,7 @@ import org.junit.runner.RunWith;
 import java.util.List;
 import java.util.Set;
 
-/**
- * Test cases that can only run in rooted environments
- */
+/** Test cases that can only run in rooted environments */
 @RunWith(AndroidJUnit4.class)
 @SmallTest
 public class BluetoothCddRootTest {
@@ -72,16 +70,22 @@ public class BluetoothCddRootTest {
         mContext = InstrumentationRegistry.getInstrumentation().getContext();
         mHasBluetooth = TestUtils.hasBluetooth();
         Assume.assumeTrue(mHasBluetooth);
-        TestUtils.adoptPermissionAsShellUid(BLUETOOTH_CONNECT,
-                BLUETOOTH_PRIVILEGED, BLUETOOTH_SCAN, DUMP, PACKAGE_USAGE_STATS);
-        assertThat(TestUtils.getAdoptedShellPermissions()).containsAtLeast(BLUETOOTH_CONNECT,
-                BLUETOOTH_PRIVILEGED, BLUETOOTH_SCAN, DUMP, PACKAGE_USAGE_STATS);
+        TestUtils.adoptPermissionAsShellUid(
+                BLUETOOTH_CONNECT, BLUETOOTH_PRIVILEGED, BLUETOOTH_SCAN, DUMP, PACKAGE_USAGE_STATS);
+        assertThat(TestUtils.getAdoptedShellPermissions())
+                .containsAtLeast(
+                        BLUETOOTH_CONNECT,
+                        BLUETOOTH_PRIVILEGED,
+                        BLUETOOTH_SCAN,
+                        DUMP,
+                        PACKAGE_USAGE_STATS);
         mAdapter = BlockingBluetoothAdapter.getAdapter();
         if (mAdapter.isEnabled()) {
             assertThat(BlockingBluetoothAdapter.disable(true)).isTrue();
             try {
                 Thread.sleep(BLUETOOTH_TOGGLE_DELAY_MS);
-            } catch (InterruptedException ignored) { }
+            } catch (InterruptedException ignored) {
+            }
         }
     }
 
@@ -96,7 +100,8 @@ public class BluetoothCddRootTest {
             }
             try {
                 Thread.sleep(BLUETOOTH_TOGGLE_DELAY_MS);
-            } catch (InterruptedException ignored) { }
+            } catch (InterruptedException ignored) {
+            }
         }
         mAdapter = null;
         TestUtils.dropPermissionAsShellUid();
@@ -105,8 +110,9 @@ public class BluetoothCddRootTest {
     @CddTest(requirements = {"7.4.3/C-1-1"})
     @Test
     public void test_C_1_1_VrHighPerformance() {
-        Assume.assumeTrue(mContext.getPackageManager().hasSystemFeature(
-                PackageManager.FEATURE_VR_MODE_HIGH_PERFORMANCE));
+        Assume.assumeTrue(
+                mContext.getPackageManager()
+                        .hasSystemFeature(PackageManager.FEATURE_VR_MODE_HIGH_PERFORMANCE));
         assertThat(mHasBluetooth).isTrue();
         AtomsProto.BluetoothLocalVersionsReported version = getBluetoothVersion();
         assertThat(version.hciVersion).isAtLeast(BLUETOOTH_CORE_SPECIFICATION_4_2);
@@ -118,21 +124,19 @@ public class BluetoothCddRootTest {
     @Test
     public void test_H_1_1_AshaRequirements() {
         Assume.assumeTrue(mHasBluetooth);
-        Assume.assumeTrue("Skip 7.4.3/H-1-1 test for non-BLE devices",
-                TestUtils.isBleSupported(mContext));
-        Assume.assumeFalse("Skip 7.4.3/H-1-1 test for automotive devices",
-                TestUtils.isAutomotive(mContext));
-        Assume.assumeFalse("Skip 7.4.3/H-1-1 test for watch devices",
-                TestUtils.isWatch(mContext));
-        Assume.assumeFalse("Skip 7.4.3/H-1-1 test for TV devices",
-                TestUtils.isTv(mContext));
+        Assume.assumeTrue(
+                "Skip 7.4.3/H-1-1 test for non-BLE devices", TestUtils.isBleSupported(mContext));
+        Assume.assumeFalse(
+                "Skip 7.4.3/H-1-1 test for automotive devices", TestUtils.isAutomotive(mContext));
+        Assume.assumeFalse("Skip 7.4.3/H-1-1 test for watch devices", TestUtils.isWatch(mContext));
+        Assume.assumeFalse("Skip 7.4.3/H-1-1 test for TV devices", TestUtils.isTv(mContext));
         AtomsProto.BluetoothLocalVersionsReported version = getBluetoothVersion();
         Assume.assumeTrue(version.hciVersion >= BLUETOOTH_CORE_SPECIFICATION_5_0);
         assertThat(BlockingBluetoothAdapter.enable()).isTrue();
         assertThat(mAdapter.getSupportedProfiles()).contains(BluetoothProfile.HEARING_AID);
         TestUtils.BluetoothCtsServiceConnector connector =
-                new TestUtils.BluetoothCtsServiceConnector(TAG,
-                        BluetoothProfile.HEARING_AID, mAdapter, mContext);
+                new TestUtils.BluetoothCtsServiceConnector(
+                        TAG, BluetoothProfile.HEARING_AID, mAdapter, mContext);
         try {
             assertThat(connector.openProfileProxyAsync()).isTrue();
             assertThat(connector.waitForProfileConnect()).isTrue();
@@ -163,7 +167,7 @@ public class BluetoothCddRootTest {
     /**
      * Get Bluetooth version information. Bluetooth is enabled after this method call.
      *
-     * Requires ROOT access on the running Android device
+     * <p>Requires ROOT access on the running Android device
      *
      * @return Bluetooth version proto
      */
@@ -174,12 +178,13 @@ public class BluetoothCddRootTest {
             assertThat(BlockingBluetoothAdapter.disable(true)).isTrue();
             try {
                 Thread.sleep(BLUETOOTH_TOGGLE_DELAY_MS);
-            } catch (InterruptedException ignored) { }
+            } catch (InterruptedException ignored) {
+            }
         }
         StatsdHelper statsdHelper = new StatsdHelper();
         // Requires root to enable metrics
-        assertThat(statsdHelper.addEventConfig(
-                List.of(BLUETOOTH_LOCAL_VERSION_REPORTED_ATOM_ID))).isTrue();
+        assertThat(statsdHelper.addEventConfig(List.of(BLUETOOTH_LOCAL_VERSION_REPORTED_ATOM_ID)))
+                .isTrue();
         assertThat(BlockingBluetoothAdapter.enable()).isTrue();
         List<StatsLog.EventMetricData> metrics = statsdHelper.getEventMetrics();
         AtomsProto.BluetoothLocalVersionsReported summaryAtom =
@@ -193,8 +198,14 @@ public class BluetoothCddRootTest {
             if (atom == null) {
                 continue;
             }
-            Log.i("BluetoothCddRootTest", "[" + i + "] HCI version is " + atom.hciVersion
-                    + ", LMP version is " + atom.lmpVersion);
+            Log.i(
+                    "BluetoothCddRootTest",
+                    "["
+                            + i
+                            + "] HCI version is "
+                            + atom.hciVersion
+                            + ", LMP version is "
+                            + atom.lmpVersion);
             assertThat(atom.lmpManufacturerName).isGreaterThan(0);
             assertThat(atom.lmpVersion).isGreaterThan(0);
             assertThat(atom.hciVersion).isGreaterThan(0);
