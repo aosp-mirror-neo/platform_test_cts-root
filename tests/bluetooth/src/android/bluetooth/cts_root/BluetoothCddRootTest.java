@@ -26,8 +26,8 @@ import static com.google.common.truth.Truth.assertThat;
 
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothProfile;
-import android.bluetooth.cts.TestUtils;
 import android.bluetooth.test_utils.BlockingBluetoothAdapter;
+import android.bluetooth.test_utils.TestUtil;
 import android.content.Context;
 import android.content.pm.PackageManager;
 import android.util.Log;
@@ -68,11 +68,11 @@ public class BluetoothCddRootTest {
     @Before
     public void setUp() {
         mContext = InstrumentationRegistry.getInstrumentation().getContext();
-        mHasBluetooth = TestUtils.hasBluetooth();
+        mHasBluetooth = TestUtil.hasBluetooth();
         Assume.assumeTrue(mHasBluetooth);
-        TestUtils.adoptPermissionAsShellUid(
+        TestUtil.adoptPermissionAsShellUid(
                 BLUETOOTH_CONNECT, BLUETOOTH_PRIVILEGED, BLUETOOTH_SCAN, DUMP, PACKAGE_USAGE_STATS);
-        assertThat(TestUtils.getAdoptedShellPermissions())
+        assertThat(TestUtil.getAdoptedShellPermissions())
                 .containsAtLeast(
                         BLUETOOTH_CONNECT,
                         BLUETOOTH_PRIVILEGED,
@@ -104,7 +104,7 @@ public class BluetoothCddRootTest {
             }
         }
         mAdapter = null;
-        TestUtils.dropPermissionAsShellUid();
+        TestUtil.dropPermissionAsShellUid();
     }
 
     @CddTest(requirements = {"7.4.3/C-1-1"})
@@ -116,7 +116,7 @@ public class BluetoothCddRootTest {
         assertThat(mHasBluetooth).isTrue();
         AtomsProto.BluetoothLocalVersionsReported version = getBluetoothVersion();
         assertThat(version.hciVersion).isAtLeast(BLUETOOTH_CORE_SPECIFICATION_4_2);
-        assertThat(TestUtils.isBleSupported(mContext)).isTrue();
+        assertThat(TestUtil.isBleSupported(mContext)).isTrue();
         // TODO: Enforce LE data length extension
     }
 
@@ -125,17 +125,17 @@ public class BluetoothCddRootTest {
     public void test_H_1_1_AshaRequirements() {
         Assume.assumeTrue(mHasBluetooth);
         Assume.assumeTrue(
-                "Skip 7.4.3/H-1-1 test for non-BLE devices", TestUtils.isBleSupported(mContext));
+                "Skip 7.4.3/H-1-1 test for non-BLE devices", TestUtil.isBleSupported(mContext));
         Assume.assumeFalse(
-                "Skip 7.4.3/H-1-1 test for automotive devices", TestUtils.isAutomotive(mContext));
-        Assume.assumeFalse("Skip 7.4.3/H-1-1 test for watch devices", TestUtils.isWatch(mContext));
-        Assume.assumeFalse("Skip 7.4.3/H-1-1 test for TV devices", TestUtils.isTv(mContext));
+                "Skip 7.4.3/H-1-1 test for automotive devices", TestUtil.isAutomotive(mContext));
+        Assume.assumeFalse("Skip 7.4.3/H-1-1 test for watch devices", TestUtil.isWatch(mContext));
+        Assume.assumeFalse("Skip 7.4.3/H-1-1 test for TV devices", TestUtil.isTv(mContext));
         AtomsProto.BluetoothLocalVersionsReported version = getBluetoothVersion();
         Assume.assumeTrue(version.hciVersion >= BLUETOOTH_CORE_SPECIFICATION_5_0);
         assertThat(BlockingBluetoothAdapter.enable()).isTrue();
         assertThat(mAdapter.getSupportedProfiles()).contains(BluetoothProfile.HEARING_AID);
-        TestUtils.BluetoothCtsServiceConnector connector =
-                new TestUtils.BluetoothCtsServiceConnector(
+        TestUtil.BluetoothCtsServiceConnector connector =
+                new TestUtil.BluetoothCtsServiceConnector(
                         TAG, BluetoothProfile.HEARING_AID, mAdapter, mContext);
         try {
             assertThat(connector.openProfileProxyAsync()).isTrue();
@@ -172,7 +172,7 @@ public class BluetoothCddRootTest {
      * @return Bluetooth version proto
      */
     private AtomsProto.BluetoothLocalVersionsReported getBluetoothVersion() {
-        Set<String> permissionsAdopted = TestUtils.getAdoptedShellPermissions();
+        Set<String> permissionsAdopted = TestUtil.getAdoptedShellPermissions();
         String[] permissionArray = permissionsAdopted.toArray(String[]::new);
         if (mAdapter.isEnabled()) {
             assertThat(BlockingBluetoothAdapter.disable(true)).isTrue();
@@ -218,8 +218,8 @@ public class BluetoothCddRootTest {
             }
             i++;
         }
-        TestUtils.dropPermissionAsShellUid();
-        TestUtils.adoptPermissionAsShellUid(permissionArray);
+        TestUtil.dropPermissionAsShellUid();
+        TestUtil.adoptPermissionAsShellUid(permissionArray);
         return summaryAtom;
     }
 }
