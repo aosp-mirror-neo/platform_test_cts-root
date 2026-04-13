@@ -18,6 +18,7 @@ package android.permission.cts_root
 
 import android.Manifest
 import android.app.AppOpsManager
+import android.content.pm.PackageManager
 import android.content.pm.PackageManagerInternal
 import android.os.Build
 import android.os.Process
@@ -148,7 +149,7 @@ class PermissionBpfMapTest {
     @Test
     fun registerBpfMap_givenTooManyPermissions_throwsIllegalArgumentException() {
         val testPermissionBpfMap = TestPermissionBpfMap(mutableListOf(), CountDownLatch(1))
-        val permissions = List(Int.SIZE_BITS + 1) { PERMISSION_ACCESS_LOCAL_NETWORK }
+        val permissions = List(Int.SIZE_BITS + 1) { Manifest.permission.ACCESS_LOCAL_NETWORK }
         assertThrows(IllegalArgumentException::class.java) {
             permissionManagerLocal.registerBpfMap(testPermissionBpfMap, permissions)
         }
@@ -237,7 +238,8 @@ class PermissionBpfMapTest {
 
     @Test
     fun addingUser_triggers_setUidsPermissionBitsCallback() {
-        val testPermissionBpfMap = TestPermissionBpfMap(mutableListOf(), CountDownLatch(1))
+        val callbackInvocations = mutableListOf<String>()
+        val testPermissionBpfMap = TestPermissionBpfMap(callbackInvocations, CountDownLatch(1))
 
         var userId = -1
         try {
@@ -268,9 +270,15 @@ class PermissionBpfMapTest {
                 SUPPORTED_BPF_PERMISSIONS,
             )
         } finally {
-            permissionManagerLocal.unregisterBpfMap(testPermissionBpfMap)
-            if (userId != -1) {
-                userManager.removeUser(userId)
+            try {
+                if (userId != -1) {
+                    testPermissionBpfMap.latch = CountDownLatch(1)
+                    userManager.removeUser(userId)
+                    awaitLatch(testPermissionBpfMap.latch)
+                    assertThat(callbackInvocations).contains(REMOVE_USER_CALLED)
+                }
+            } finally {
+                permissionManagerLocal.unregisterBpfMap(testPermissionBpfMap)
             }
         }
     }
@@ -321,11 +329,29 @@ class PermissionBpfMapTest {
 
     @Test
     fun permissionChange_triggers_setUidsPermissionBitsCallback_inCorrectBitOrder() {
-        val permissionUnderTest = PERMISSION_ACCESS_LOCAL_NETWORK
+        val permissionUnderTest = Manifest.permission.ACCESS_LOCAL_NETWORK
         val permissionsOrderList = buildList {
-            add(listOf(permissionUnderTest, PERMISSION_UPDATE_DEVICE_STATS, PERMISSION_INTERNET))
-            add(listOf(PERMISSION_UPDATE_DEVICE_STATS, permissionUnderTest, PERMISSION_INTERNET))
-            add(listOf(PERMISSION_UPDATE_DEVICE_STATS, PERMISSION_INTERNET, permissionUnderTest))
+            add(
+                listOf(
+                    permissionUnderTest,
+                    Manifest.permission.UPDATE_DEVICE_STATS,
+                    Manifest.permission.INTERNET,
+                )
+            )
+            add(
+                listOf(
+                    Manifest.permission.UPDATE_DEVICE_STATS,
+                    permissionUnderTest,
+                    Manifest.permission.INTERNET,
+                )
+            )
+            add(
+                listOf(
+                    Manifest.permission.UPDATE_DEVICE_STATS,
+                    Manifest.permission.INTERNET,
+                    permissionUnderTest,
+                )
+            )
         }
 
         permissionsOrderList.forEach { permissionsOrder ->
@@ -371,7 +397,7 @@ class PermissionBpfMapTest {
 
     @Test
     fun appOpsModeChange_triggers_setUidsPermissionBitsCallback() {
-        val permissionUnderTest = PERMISSION_ACCESS_LOCAL_NETWORK
+        val permissionUnderTest = Manifest.permission.ACCESS_LOCAL_NETWORK
         val testPermissionBpfMap = TestPermissionBpfMap(mutableListOf(), CountDownLatch(1))
         val indexOfPermissionUnderTest = SUPPORTED_BPF_PERMISSIONS.indexOf(permissionUnderTest)
 
@@ -449,6 +475,7 @@ class PermissionBpfMapTest {
     fun unregisterBpfMap_stopsCallbacks() {
         val callbackInvocations = mutableListOf<String>()
         val testPermissionBpfMap = TestPermissionBpfMap(callbackInvocations, CountDownLatch(1))
+        val permissionUnderTest = Manifest.permission.ACCESS_LOCAL_NETWORK
 
         try {
             permissionManagerLocal.registerBpfMap(testPermissionBpfMap, SUPPORTED_BPF_PERMISSIONS)
@@ -458,7 +485,7 @@ class PermissionBpfMapTest {
 
             testPermissionBpfMap.latch = CountDownLatch(1)
             callbackInvocations.clear()
-            uiAutomation.grantRuntimePermission(TEST_APP_PACKAGE_1, PERMISSION_ACCESS_LOCAL_NETWORK)
+            uiAutomation.grantRuntimePermission(TEST_APP_PACKAGE_1, permissionUnderTest)
 
             assertWithMessage("Callbacks should not be invoked for an unregistered BPF map")
                 .that(testPermissionBpfMap.latch.await(2, TimeUnit.SECONDS))
@@ -466,10 +493,7 @@ class PermissionBpfMapTest {
             assertThat(callbackInvocations).isEmpty()
         } finally {
             testPermissionBpfMap.latch = CountDownLatch(1)
-            uiAutomation.revokeRuntimePermission(
-                TEST_APP_PACKAGE_1,
-                PERMISSION_ACCESS_LOCAL_NETWORK,
-            )
+            uiAutomation.revokeRuntimePermission(TEST_APP_PACKAGE_1, permissionUnderTest)
             testPermissionBpfMap.latch.await(2, TimeUnit.SECONDS)
             permissionManagerLocal.unregisterBpfMap(testPermissionBpfMap)
         }
@@ -482,21 +506,21 @@ class PermissionBpfMapTest {
         // are in system server process itself.
         packageManager.grantRuntimePermission(
             TEST_APP_PACKAGE_1,
-            PERMISSION_INTERACT_ACROSS_USERS_FULL,
-            context.user
+            Manifest.permission.INTERACT_ACROSS_USERS_FULL,
+            context.user,
         )
 
         try {
             permissionManagerLocal.registerBpfMap(
                 testPermissionBpfMap,
-                SUPPORTED_BPF_FULLER_AND_BASE_PERMISSIONS
+                SUPPORTED_BPF_FULLER_AND_BASE_PERMISSIONS,
             )
             awaitLatch(testPermissionBpfMap.latch)
 
             SUPPORTED_BPF_FULLER_AND_BASE_PERMISSIONS.forEachIndexed { index, permission ->
                 assertWithMessage(
-                    "$permission at bit $index should be set after granting fuller permission"
-                )
+                        "$permission at bit $index should be set after granting fuller permission"
+                    )
                     .that(isPermissionBitSet(testPermissionBpfMap, testApp1Uid, index))
                     .isTrue()
             }
@@ -504,15 +528,15 @@ class PermissionBpfMapTest {
             testPermissionBpfMap.latch = CountDownLatch(1)
             packageManager.revokeRuntimePermission(
                 TEST_APP_PACKAGE_1,
-                PERMISSION_INTERACT_ACROSS_USERS_FULL,
-                context.user
+                Manifest.permission.INTERACT_ACROSS_USERS_FULL,
+                context.user,
             )
             awaitLatch(testPermissionBpfMap.latch)
 
             SUPPORTED_BPF_FULLER_AND_BASE_PERMISSIONS.forEachIndexed { index, permission ->
                 assertWithMessage(
-                    "$permission at bit $index should be unset after revoking fuller permission"
-                )
+                        "$permission at bit $index should be unset after revoking fuller permission"
+                    )
                     .that(isPermissionBitSet(testPermissionBpfMap, testApp1Uid, index))
                     .isFalse()
             }
@@ -520,7 +544,7 @@ class PermissionBpfMapTest {
             permissionManagerLocal.unregisterBpfMap(testPermissionBpfMap)
             uiAutomation.revokeRuntimePermission(
                 TEST_APP_PACKAGE_1,
-                PERMISSION_INTERACT_ACROSS_USERS_FULL
+                Manifest.permission.INTERACT_ACROSS_USERS_FULL,
             )
         }
     }
@@ -549,6 +573,89 @@ class PermissionBpfMapTest {
         }
     }
 
+    @Test
+    @RequiresFlagsEnabled(Flags.FLAG_CHECK_UID_PERMISSION_NON_INSTALLED_APPS_ENABLED)
+    fun registerBpfMap_populatesCorrectBitsForAllUids() {
+        // Create an additional user to verify grants across users. If creation fails, we don't
+        // skip the test as it's still possible to carry out.
+        val userInfo =
+            userManager.createUser("TestUser", UserManager.USER_TYPE_FULL_SECONDARY, 0)
+        val userId = userInfo?.userHandle?.identifier
+
+        val callbackInvocations = mutableListOf<String>()
+        val testPermissionBpfMap = TestPermissionBpfMap(callbackInvocations, CountDownLatch(1))
+        permissionManagerLocal.registerBpfMap(testPermissionBpfMap, SUPPORTED_ALL_BPF_PERMISSIONS)
+        try {
+            awaitLatch(testPermissionBpfMap.latch)
+            val uidsPermissionBits = testPermissionBpfMap.uidsPermissionBitsArray
+
+            val allAppIds =
+                mutableSetOf<Int>().apply {
+                    packageManagerInternal.packageStates.values.forEach { this += it.appId }
+
+                    val systemPermissions = SystemConfig.getInstance().systemPermissions
+                    for (i in 0 until systemPermissions.size()) {
+                        this += systemPermissions.keyAt(i)
+                    }
+
+                    this += Process.ROOT_UID
+                    this += Process.SYSTEM_UID
+                }
+
+            val allUsers = userManager.getUserHandles(false)
+            allUsers.forEachIndexed { _, user ->
+                val userId = user.identifier
+                allAppIds.forEachIndexed { _, appId ->
+                    val uid = UserHandle.getUid(userId, appId)
+                    val actualBits = uidsPermissionBits.get(uid, 0)
+                    val uidName = packageManager.getPackagesForUid(uid)?.first()
+                        ?: packageManager.getNameForUid(uid)
+
+                    SUPPORTED_ALL_BPF_PERMISSIONS.forEachIndexed { index, permissionName ->
+                        val expectedGranted =
+                            context.checkPermission(permissionName, Process.INVALID_PID, uid) ==
+                                PackageManager.PERMISSION_GRANTED
+                        val actualGranted = (actualBits and (1 shl index)) != 0
+                        assertWithMessage(
+                                "Grant for the permission $permissionName mismatch for UID $uid (appId=$appId, userId=$userId uidName=$uidName)"
+                            )
+                            .that(actualGranted)
+                            .isEqualTo(expectedGranted)
+                    }
+                }
+            }
+
+            // Also check if there are any UIDs in the map that we didn't expect
+            for (i in 0 until uidsPermissionBits.size()) {
+                val uid = uidsPermissionBits.keyAt(i)
+                val userId = UserHandle.getUserId(uid)
+                val appId = UserHandle.getAppId(uid)
+                if (allUsers.none { it.identifier == userId }) {
+                    assertWithMessage("BPF map contains UID $uid for non-existent user $userId")
+                        .that(uidsPermissionBits.valueAt(i))
+                        .isEqualTo(0)
+                    continue
+                }
+                if (appId !in allAppIds) {
+                    assertWithMessage("BPF map contains UID $uid for unexpected app ID $appId")
+                        .that(uidsPermissionBits.valueAt(i))
+                        .isEqualTo(0)
+                }
+            }
+        } finally {
+            try {
+                if (userId != null) {
+                    testPermissionBpfMap.latch = CountDownLatch(1)
+                    userManager.removeUser(userId)
+                    awaitLatch(testPermissionBpfMap.latch)
+                    assertThat(callbackInvocations).contains(REMOVE_USER_CALLED)
+                }
+            } finally {
+                permissionManagerLocal.unregisterBpfMap(testPermissionBpfMap)
+            }
+        }
+    }
+
     companion object {
         private const val TEST_APP_PACKAGE_1 = "android.permission.cts_root.permission.bpf.map.app1"
         private const val TEST_APP_PACKAGE_2 = "android.permission.cts_root.permission.bpf.map.app2"
@@ -562,27 +669,33 @@ class PermissionBpfMapTest {
         private const val REMOVE_USER_CALLED = "removeUser"
 
         private const val UNSUPPORTED_BPF_PERMISSION = Manifest.permission.RECORD_AUDIO
-        private const val PERMISSION_ACCESS_LOCAL_NETWORK = Manifest.permission.ACCESS_LOCAL_NETWORK
-        private const val PERMISSION_UPDATE_DEVICE_STATS = Manifest.permission.UPDATE_DEVICE_STATS
-        private const val PERMISSION_INTERNET = Manifest.permission.INTERNET
-        private const val PERMISSION_INTERACT_ACROSS_USERS =
-            Manifest.permission.INTERACT_ACROSS_USERS
-        private const val PERMISSION_INTERACT_ACROSS_USERS_FULL =
-            Manifest.permission.INTERACT_ACROSS_USERS_FULL
-
-        private const val INSTANT_APP_PERMISSION = PERMISSION_INTERNET
+        private const val INSTANT_APP_PERMISSION = Manifest.permission.INTERNET
         private const val NON_INSTANT_APP_PERMISSION = Manifest.permission.USE_LOOPBACK_INTERFACE
 
         private val SUPPORTED_BPF_PERMISSIONS =
             listOf(
-                PERMISSION_ACCESS_LOCAL_NETWORK,
-                PERMISSION_UPDATE_DEVICE_STATS,
-                PERMISSION_INTERNET,
+                Manifest.permission.ACCESS_LOCAL_NETWORK,
+                Manifest.permission.UPDATE_DEVICE_STATS,
+                Manifest.permission.INTERNET,
             )
+
+        private val SUPPORTED_ALL_BPF_PERMISSIONS =
+            listOf(
+                Manifest.permission.INTERNET,
+                Manifest.permission.ACCESS_LOCAL_NETWORK,
+                Manifest.permission.UPDATE_DEVICE_STATS,
+                Manifest.permission.USE_LOOPBACK_INTERFACE,
+                Manifest.permission.FORCE_USE_LOOPBACK_INTERFACE,
+                Manifest.permission.INTERACT_ACROSS_PROFILES,
+                Manifest.permission.INTERACT_ACROSS_USERS,
+                Manifest.permission.INTERACT_ACROSS_USERS_FULL,
+                android.net.NetworkStack.PERMISSION_MAINLINE_NETWORK_STACK,
+            )
+
         private val SUPPORTED_BPF_FULLER_AND_BASE_PERMISSIONS =
             listOf(
-                PERMISSION_INTERACT_ACROSS_USERS,
-                PERMISSION_INTERACT_ACROSS_USERS_FULL
+                Manifest.permission.INTERACT_ACROSS_USERS,
+                Manifest.permission.INTERACT_ACROSS_USERS_FULL,
             )
     }
 }
