@@ -68,7 +68,7 @@ public class BluetoothCddRootTest {
     @Before
     public void setUp() {
         mContext = InstrumentationRegistry.getInstrumentation().getContext();
-        mHasBluetooth = TestUtil.hasBluetooth();
+        mHasBluetooth = TestUtil.hasBluetooth(mContext);
         Assume.assumeTrue(mHasBluetooth);
         TestUtil.adoptPermissionAsShellUid(
                 BLUETOOTH_CONNECT, BLUETOOTH_PRIVILEGED, BLUETOOTH_SCAN, DUMP, PACKAGE_USAGE_STATS);
