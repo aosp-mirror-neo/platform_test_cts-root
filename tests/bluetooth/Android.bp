@@ -32,7 +32,7 @@ android_test {
         "android.test.base.stubs.system",
         "statsdprotonano",
     ],
-    srcs: ["src/**/*.java"],
+    srcs: ["src/BluetoothCddRootTest.kt"],
     // Allows access to system apis
     platform_apis: true,
     // Tag this module as a cts test artifact
