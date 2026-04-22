@@ -690,6 +690,7 @@ class PermissionBpfMapTest {
                 Manifest.permission.INTERACT_ACROSS_USERS,
                 Manifest.permission.INTERACT_ACROSS_USERS_FULL,
                 android.net.NetworkStack.PERMISSION_MAINLINE_NETWORK_STACK,
+                Manifest.permission.ACCESS_NETWORK_STATE,
             )
 
         private val SUPPORTED_BPF_FULLER_AND_BASE_PERMISSIONS =
