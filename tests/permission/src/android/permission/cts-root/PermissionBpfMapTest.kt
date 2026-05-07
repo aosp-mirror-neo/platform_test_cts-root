@@ -42,6 +42,7 @@ import com.google.common.truth.Truth.assertWithMessage
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import org.junit.Assert.assertThrows
+import org.junit.Assume.assumeTrue
 import org.junit.Assume.assumeNotNull
 import org.junit.Before
 import org.junit.Rule
@@ -574,8 +575,13 @@ class PermissionBpfMapTest {
     }
 
     @Test
-    @RequiresFlagsEnabled(Flags.FLAG_CHECK_UID_PERMISSION_NON_INSTALLED_APPS_ENABLED)
     fun registerBpfMap_populatesCorrectBitsForAllUids() {
+        // Skip on 26Q2; @SdkSuppress fails due to unfinalized CinnamonBun version.
+        assumeTrue(Build.VERSION.SDK_INT_FULL > Build.VERSION_CODES_FULL.CINNAMON_BUN)
+
+        // Check flag after version to avoid FlagReadException on older devices.
+        assumeTrue(Flags.checkUidPermissionNonInstalledAppsEnabled())
+
         // Create an additional user to verify grants across users. If creation fails, we don't
         // skip the test as it's still possible to carry out.
         val userInfo =
