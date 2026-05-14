@@ -43,7 +43,6 @@ android_test {
         "com.android.hardware.input-aconfig-java",
         "com.android.input.flags-aconfig-java",
         "compatibility-device-util-axt",
-        "cts-input-lib",
         "cts-wm-util",
         "flag-junit",
         "kotlin-test",
