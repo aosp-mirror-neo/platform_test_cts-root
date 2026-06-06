@@ -34,5 +34,7 @@
         <option name="package" value="android.packagemanagerlocal.cts_root"/>
         <option name="runner" value="androidx.test.runner.AndroidJUnitRunner" />
         <option name="restart" value="false" />
+        <!-- Must run as system user (because it instruments android / system_server) -->
+        <option name="user-id" value="0" />
     </test>
 </configuration>

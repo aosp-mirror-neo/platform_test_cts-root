@@ -38,6 +38,7 @@ public class Constants {
     public static final String EXTRA_INSTALL_APK_PATH = "extra-install-apk-path";
     public static final String EXTRA_IS_SPLIT_INSTALL = "extra-is-split-install";
     public static final String EXTRA_INSTALL_PACKAGE_NAME = "extra-install-package-name";
+    public static final String EXTRA_TEST_USER = "extra-test-user";
     // Test -> Verifier
     public static final String EXTRA_EXTENSION_RESPONSE_VALUE = "extra-extension-response-value";
     public static final String ACTION_QUERY_DELEGATE = "android.content.pm.cts_root.QUERY_DELEGATE";
@@ -60,6 +61,7 @@ public class Constants {
     public static final int MODE_CRASH = 7;
     public static final int MODE_LITE = 8;
     public static final int MODE_BYPASS = 9;
+    public static final int MODE_PASS_WITH_VERIFICATION_FLAGS_RESPONSE = 10;
 
     @IntDef(flag = true, prefix = { "MODE_" }, value = {
             MODE_PASS,
@@ -71,7 +73,8 @@ public class Constants {
             MODE_TIMEOUT,
             MODE_CRASH,
             MODE_LITE,
-            MODE_BYPASS
+            MODE_BYPASS,
+            MODE_PASS_WITH_VERIFICATION_FLAGS_RESPONSE
     })
     @Retention(RetentionPolicy.SOURCE)
     public @interface Mode {}

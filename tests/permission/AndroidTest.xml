@@ -26,6 +26,9 @@
 
     <target_preparer class="com.android.tradefed.targetprep.PushFilePreparer">
         <option name="push-file" key="CtsRootPermissionSignaturePermissionAllowlistNormalApp.apk" value="/data/local/tmp/cts-root-permission/CtsRootPermissionSignaturePermissionAllowlistNormalApp.apk" />
+        <option name="push-file" key="CtsRootPermissionBpfMapApp1.apk" value="/data/local/tmp/cts-root-permission/CtsRootPermissionBpfMapApp1.apk" />
+        <option name="push-file" key="CtsRootPermissionBpfMapApp2.apk" value="/data/local/tmp/cts-root-permission/CtsRootPermissionBpfMapApp2.apk" />
+        <option name="push-file" key="CtsRootPermissionBpfMapAppInstant.apk" value="/data/local/tmp/cts-root-permission/CtsRootPermissionBpfMapAppInstant.apk" />
         <option name="cleanup" value="true" />
     </target_preparer>
 
@@ -34,14 +37,20 @@
         <option name="test-file-name" value="CtsRootPermissionTestCases.apk" />
     </target_preparer>
 
-    <!-- Must switch to system user (not full) otherwise tests that use LocalManagerRegistry would fail. -->
-    <target_preparer class="com.android.tradefed.targetprep.SwitchUserTargetPreparer">
-        <option name="user-type" value="SYSTEM" />
+    <target_preparer class="com.android.tradefed.targetprep.RunCommandTargetPreparer">
+        <option name="run-command" value="pm install /data/local/tmp/cts-root-permission/CtsRootPermissionBpfMapApp1.apk" />
+        <option name="run-command" value="pm install /data/local/tmp/cts-root-permission/CtsRootPermissionBpfMapApp2.apk" />
+        <option name="run-command" value="pm install --instant /data/local/tmp/cts-root-permission/CtsRootPermissionBpfMapAppInstant.apk" />
+        <option name="teardown-command" value="pm uninstall android.permission.cts_root.permission.bpf.map.app1" />
+        <option name="teardown-command" value="pm uninstall android.permission.cts_root.permission.bpf.map.app2" />
+        <option name="teardown-command" value="pm uninstall android.permission.cts_root.permission.bpf.map.instant" />
     </target_preparer>
 
     <test class="com.android.tradefed.testtype.AndroidJUnitTest">
         <option name="package" value="android.permission.cts_root" />
         <option name="runner" value="androidx.test.runner.AndroidJUnitRunner" />
         <option name="restart" value="false" />
+        <!-- Must run as system user (because it instruments android / system_server) -->
+        <option name="user-id" value="0" />
     </test>
 </configuration>
