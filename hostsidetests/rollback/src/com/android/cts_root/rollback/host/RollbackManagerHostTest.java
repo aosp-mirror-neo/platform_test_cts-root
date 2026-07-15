@@ -79,7 +79,8 @@ public class RollbackManagerHostTest extends BaseHostJUnit4Test {
     private WatchdogEventLogger mLogger = new WatchdogEventLogger();
 
     private void run(String method) throws Exception {
-        assertThat(runDeviceTests("com.android.cts_root.rollback.host.app",
+        assertThat(runDeviceTests("androidx.test.runner.AndroidJUnitRunner",
+                "com.android.cts_root.rollback.host.app",
                 "com.android.cts_root.rollback.host.app.HostTestHelper",
                 method)).isTrue();
     }
