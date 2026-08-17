@@ -89,7 +89,7 @@ public class CtsRootVerifierService extends DeveloperVerifierService {
         switch (testMode) {
             case MODE_CRASH:
                 // Stop this service to simulate a crash.
-                // TODO(b/399436145): currently doesn't trigger a disconnection somehow.
+                // Killing the process currently does not trigger a disconnection. See b/399436145 for context.
                 android.os.Process.killProcess(android.os.Process.myPid());
                 break;
             case MODE_INCOMPLETE_NETWORK_UNAVAILABLE:
