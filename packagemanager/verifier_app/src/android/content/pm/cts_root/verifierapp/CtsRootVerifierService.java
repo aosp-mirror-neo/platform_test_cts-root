@@ -23,6 +23,7 @@ import static android.content.pm.cts_root.utils.Constants.MODE_INCOMPLETE_NETWOR
 import static android.content.pm.cts_root.utils.Constants.MODE_INCOMPLETE_UNKNOWN;
 import static android.content.pm.cts_root.utils.Constants.MODE_LITE;
 import static android.content.pm.cts_root.utils.Constants.MODE_PASS;
+import static android.content.pm.cts_root.utils.Constants.MODE_PASS_WITH_USER_ID_RESPONSE;
 import static android.content.pm.cts_root.utils.Constants.MODE_PASS_WITH_VERIFICATION_FLAGS_RESPONSE;
 import static android.content.pm.cts_root.utils.Constants.MODE_REJECT;
 import static android.content.pm.cts_root.utils.Constants.MODE_REJECT_WITH_EXTENSION_RESPONSE;
@@ -69,8 +70,20 @@ public class CtsRootVerifierService extends DeveloperVerifierService {
     }
 
     @Override
+    public void onPackageNameAvailable(String packageName, UserHandle user) {
+        Log.i(TAG, "onPackageNameAvailable for user " + user + " on user " + mUserId + ": " + packageName);
+        onPackageNameAvailable(packageName);
+    }
+
+    @Override
     public void onVerificationCancelled(String packageName) {
         Log.i(TAG, "onVerificationCancelled on user " + mUserId + ": " + packageName);
+    }
+
+    @Override
+    public void onVerificationCancelled(String packageName, UserHandle user) {
+        Log.i(TAG, "onVerificationCancelled for user " + user + " on user " + mUserId + ": " + packageName);
+        onVerificationCancelled(packageName);
     }
 
     @Override
@@ -152,6 +165,15 @@ public class CtsRootVerifierService extends DeveloperVerifierService {
                 Log.i(
                         TAG, "Reported verification pass with session flags: " + verificationFlags);
                 break;
+            case MODE_PASS_WITH_USER_ID_RESPONSE:
+                status = new DeveloperVerificationStatus.Builder().setVerified(true).build();
+                extensionResponse.putString("session_user_id",
+                        String.valueOf(session.getUser().getIdentifier()));
+                session.reportVerificationComplete(status, extensionResponse);
+                Log.i(
+                        TAG, "Reported verification pass with session user: "
+                                + session.getUser());
+                break;
             case MODE_PASS:
                 // passthrough
             default:
@@ -182,6 +204,12 @@ public class CtsRootVerifierService extends DeveloperVerifierService {
     @Override
     public void onVerificationTimeout(int verificationId) {
         Log.i(TAG, "onVerificationTimeout on user " + mUserId + ": " + verificationId);
+    }
+
+    @Override
+    public void onVerificationTimeout(int verificationId, UserHandle user) {
+        Log.i(TAG, "onVerificationTimeout for user " + user + " on user " + mUserId + ": " + verificationId);
+        onVerificationTimeout(verificationId);
     }
 
     private int getTestMode() {

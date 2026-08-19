@@ -16,6 +16,7 @@
 package android.content.pm.cts_root;
 
 import static android.content.pm.cts_root.utils.Constants.MODE_PASS;
+import static android.content.pm.cts_root.utils.Constants.MODE_PASS_WITH_USER_ID_RESPONSE;
 import static android.content.pm.cts_root.utils.Constants.MODE_REJECT;
 import static android.content.pm.cts_root.utils.Utils.setDefaultVerificationPolicy;
 
@@ -25,10 +26,13 @@ import android.Manifest;
 import android.app.ActivityManager;
 import android.app.Instrumentation;
 import android.content.Context;
+import android.content.pm.Flags;
 import android.content.pm.PackageInstaller;
 import android.content.pm.PackageManager;
 import android.content.pm.cts_root.utils.Constants;
 import android.os.UserHandle;
+import android.platform.test.annotations.RequiresFlagsEnabled;
+import android.util.Pair;
 
 import androidx.test.InstrumentationRegistry;
 import androidx.test.uiautomator.UiDevice;
@@ -140,6 +144,28 @@ public abstract class DeveloperVerificationMultiUserTestBase extends DeveloperVe
         // Assert that the test app is not installed on the other user
         assertThat(isPackageInstalledForUser(Constants.EMPTY_TEST_PACKAGE_NAME, mOtherUser))
                 .isFalse();
+        assertThat(isPackageInstalledForUser(Constants.EMPTY_TEST_PACKAGE_NAME, mInitialUser))
+                .isFalse();
+    }
+
+    @Test
+    @RequiresFlagsEnabled(Flags.FLAG_VERIFICATION_SERVICE_MULTIUSER)
+    public void testInstallWithVerifierPassOnOtherUser_withUserIdResponse() throws Exception {
+        // Change the default verification policy for the other user
+        int currentUser = ActivityManager.getCurrentUser();
+        Context currentContext = mContextOfInitialUser.createContextAsUser(
+                UserHandle.of(currentUser), 0);
+        setDefaultVerificationPolicy(currentContext, sDefaultPolicy, currentUser, mOtherUser);
+        TestParams testParams = getTestParamsBuilder(mOtherUser)
+                .setVerifierMode(MODE_PASS_WITH_USER_ID_RESPONSE)
+                .setExtensionResponseKeyValuePairExpected(
+                        new Pair<>("session_user_id", String.valueOf(mOtherUser)))
+                .setStatusCodeExpected(PackageInstaller.STATUS_SUCCESS)
+                .build();
+        installAndVerifyResults(currentContext, testParams);
+        // Assert that the test app is only installed on the other user
+        assertThat(isPackageInstalledForUser(Constants.EMPTY_TEST_PACKAGE_NAME, mOtherUser))
+                .isTrue();
         assertThat(isPackageInstalledForUser(Constants.EMPTY_TEST_PACKAGE_NAME, mInitialUser))
                 .isFalse();
     }

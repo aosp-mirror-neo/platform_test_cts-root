@@ -167,7 +167,7 @@ public class Utils {
      */
     public static long getDefaultTimeoutMillis(Context context) {
         return isLowRamDevice(context)
-                ? TimeUnit.SECONDS.toMillis(60) : TimeUnit.SECONDS.toMillis(15);
+                ? TimeUnit.SECONDS.toMillis(60) : TimeUnit.SECONDS.toMillis(30);
     }
 
     /**
