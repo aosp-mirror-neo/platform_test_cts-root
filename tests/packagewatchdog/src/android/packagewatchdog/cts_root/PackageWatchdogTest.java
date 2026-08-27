@@ -31,7 +31,9 @@ import com.android.server.PackageWatchdog;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Ignore;
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TestName;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -46,14 +48,16 @@ public class PackageWatchdogTest {
 
     private static final String APP_A = "com.app.a";
     private static final String APP_B = "com.app.b";
-    private static final String OBSERVER_NAME_1 = "observer-1";
-    private static final String OBSERVER_NAME_2 = "observer-2";
     private static final int VERSION_CODE = 1;
     private static final long SHORT_DURATION = TimeUnit.MINUTES.toMillis(5);
     private static final int FAILURE_COUNT_THRESHOLD = 5;
 
     private CountDownLatch mLatch1, mLatch2;
     private TestObserver mTestObserver1, mTestObserver2;
+    private String mObserverName1, mObserverName2;
+
+    @Rule
+    public TestName mTestName = new TestName();
 
     @Before
     @UiThreadTest
@@ -62,6 +66,12 @@ public class PackageWatchdogTest {
         mPackageWatchdog = PackageWatchdog.getInstance(mContext);
         mLatch1 = new CountDownLatch(1);
         mLatch2 = new CountDownLatch(1);
+
+        // Use unique observer names for each test to avoid race between
+        // observer unregistration (asynchronous) in the test cleanup and the
+        // observer registration (synchronous) in the subsequent test.
+        mObserverName1 = "observer-1-" + mTestName.getMethodName();
+        mObserverName2 = "observer-2-" + mTestName.getMethodName();
     }
 
     @After
@@ -77,7 +87,7 @@ public class PackageWatchdogTest {
     @Test
     public void testAppCrashIsMitigated() throws Exception {
         CountDownLatch latch = new CountDownLatch(1);
-        mTestObserver1 = new TestObserver(OBSERVER_NAME_1, latch);
+        mTestObserver1 = new TestObserver(mObserverName1, latch);
         mPackageWatchdog.registerHealthObserver(mContext.getMainExecutor(), mTestObserver1);
         mPackageWatchdog.startExplicitHealthCheck(List.of(APP_A), SHORT_DURATION, mTestObserver1);
         raiseFatalFailure(Arrays.asList(new VersionedPackage(APP_A,
@@ -89,7 +99,7 @@ public class PackageWatchdogTest {
     /** Test that nothing happens if an app crashes that is not watched by any observer.*/
     @Test
     public void testAppCrashWithoutObserver() throws Exception {
-        mTestObserver1 = new TestObserver(OBSERVER_NAME_1, mLatch1);
+        mTestObserver1 = new TestObserver(mObserverName1, mLatch1);
 
         mPackageWatchdog.registerHealthObserver(mContext.getMainExecutor(), mTestObserver1);
         mPackageWatchdog.startExplicitHealthCheck(Arrays.asList(APP_A), SHORT_DURATION,
@@ -108,8 +118,8 @@ public class PackageWatchdogTest {
      */
     @Test
     public void testRegisteringMultipleObservers() throws Exception {
-        mTestObserver1 = new TestObserver(OBSERVER_NAME_1, mLatch1);
-        mTestObserver2 = new TestObserver(OBSERVER_NAME_2, mLatch2);
+        mTestObserver1 = new TestObserver(mObserverName1, mLatch1);
+        mTestObserver2 = new TestObserver(mObserverName2, mLatch2);
 
         mPackageWatchdog.registerHealthObserver(mContext.getMainExecutor(), mTestObserver1);
         mPackageWatchdog.startExplicitHealthCheck(Arrays.asList(APP_A), SHORT_DURATION,
@@ -136,8 +146,8 @@ public class PackageWatchdogTest {
      */
     @Test
     public void testUnregistration() throws Exception {
-        mTestObserver1 = new TestObserver(OBSERVER_NAME_1);
-        mTestObserver2 = new TestObserver(OBSERVER_NAME_2, mLatch2);
+        mTestObserver1 = new TestObserver(mObserverName1);
+        mTestObserver2 = new TestObserver(mObserverName2, mLatch2);
         mPackageWatchdog.registerHealthObserver(mContext.getMainExecutor(), mTestObserver2);
         mPackageWatchdog.startExplicitHealthCheck(Arrays.asList(APP_A), SHORT_DURATION,
                 mTestObserver2);
@@ -163,8 +173,8 @@ public class PackageWatchdogTest {
      */
     @Test
     public void testNoPackageFailureBeforeThreshold() throws Exception {
-        mTestObserver1 = new TestObserver(OBSERVER_NAME_1);
-        mTestObserver2 = new TestObserver(OBSERVER_NAME_2);
+        mTestObserver1 = new TestObserver(mObserverName1);
+        mTestObserver2 = new TestObserver(mObserverName2);
 
         mPackageWatchdog.registerHealthObserver(mContext.getMainExecutor(), mTestObserver2);
         mPackageWatchdog.startExplicitHealthCheck(Arrays.asList(APP_A), SHORT_DURATION,
@@ -192,7 +202,7 @@ public class PackageWatchdogTest {
     @Ignore("b/354112511")
     public void testImmediateFailures() throws Exception {
         mLatch1 = new CountDownLatch(2);
-        mTestObserver1 = new TestObserver(OBSERVER_NAME_1, mLatch1);
+        mTestObserver1 = new TestObserver(mObserverName1, mLatch1);
 
         mPackageWatchdog.registerHealthObserver(mContext.getMainExecutor(), mTestObserver1);
         mPackageWatchdog.startExplicitHealthCheck(Arrays.asList(APP_A), SHORT_DURATION,
@@ -212,11 +222,11 @@ public class PackageWatchdogTest {
      */
     @Test
     public void testPersistentObserverWatchesPackage() throws Exception {
-        mTestObserver1 = new TestObserver(OBSERVER_NAME_1, mLatch1);
+        mTestObserver1 = new TestObserver(mObserverName1, mLatch1);
         mTestObserver1.setPersistent(true);
         mTestObserver1.setMayObservePackages(true);
 
-        mTestObserver2 = new TestObserver(OBSERVER_NAME_2, mLatch2);
+        mTestObserver2 = new TestObserver(mObserverName2, mLatch2);
 
         mPackageWatchdog.registerHealthObserver(mContext.getMainExecutor(), mTestObserver1);
         mPackageWatchdog.startExplicitHealthCheck(Arrays.asList(APP_B), SHORT_DURATION,
@@ -239,7 +249,7 @@ public class PackageWatchdogTest {
      */
     @Test
     public void testPersistentObserverDoesNotWatchPackage() {
-        mTestObserver1 = new TestObserver(OBSERVER_NAME_1);
+        mTestObserver1 = new TestObserver(mObserverName1);
         mTestObserver1.setPersistent(true);
         mTestObserver1.setMayObservePackages(false);
 
