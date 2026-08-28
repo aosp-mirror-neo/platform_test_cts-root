@@ -29,7 +29,6 @@ import static com.google.common.truth.Truth.assertThat;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInstaller;
 import android.content.pm.PackageManager;
-import android.platform.test.annotations.RequiresFlagsEnabled;
 import android.util.Pair;
 
 import androidx.test.platform.app.InstrumentationRegistry;
@@ -177,7 +176,6 @@ public abstract class DeveloperVerificationInstallerTestBase extends DeveloperVe
         installAndVerifyResults(sContext, testParams);
     }
 
-    @RequiresFlagsEnabled(android.content.pm.Flags.FLAG_VERIFICATION_SERVICE_ADB)
     @Test
     public void testDeveloperVerificationSession_getVerificationFlagsMethod() throws Exception {
         TestParams testParams = getTestParamsBuilder()
